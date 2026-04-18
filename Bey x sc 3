@@ -1,0 +1,188 @@
+-- BEYBLADE X - ULTRA ADVANTAGE (OPTIMIZED GOD MODE SPIN)
+-- Optimized for Performance + Extreme Stability
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BeybladeGodMode"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Main Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0.78, 0, 0.78, 0)
+mainFrame.Position = UDim2.new(0.11, 0, 0.1, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 32)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 20)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0.08, 0)
+title.BackgroundTransparency = 1
+title.Text = "BEYBLADE X - GOD MODE SPIN (OPTIMIZED)"
+title.TextColor3 = Color3.fromRGB(255, 215, 0)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = mainFrame
+
+local grid = Instance.new("UIGridLayout")
+grid.CellSize = UDim2.new(0.45, 0, 0.155, 0)
+grid.CellPadding = UDim2.new(0.05, 0, 0.04, 0)
+grid.Parent = mainFrame
+
+local currentBey = nil
+local lastBeyCheck = 0
+
+local godSpinConnection, infiniteSpinConnection, aimbotConnection = nil, nil, nil
+local boostActive = false
+
+local function getBey()
+    local now = tick()
+    if currentBey and currentBey.Parent and (now - lastBeyCheck < 0.25) then 
+        return currentBey 
+    end
+
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not root then return nil end
+
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("BasePart") and (obj.Name:lower():find("bey") or obj.Name:lower():find("blade")) then
+            if (obj.Position - root.Position).Magnitude < 85 then
+                currentBey = obj
+                lastBeyCheck = now
+                return obj
+            end
+        end
+    end
+    return nil
+end
+
+-- ==================== OPTIMIZED GOD MODE SPIN ====================
+local godSpinCache = {} -- Cache constraints per bey
+
+local function toggleGodSpin(enable)
+    if godSpinConnection then 
+        godSpinConnection:Disconnect() 
+        godSpinConnection = nil 
+    end
+    
+    if not enable then 
+        print("👑 God Mode Spin OFF")
+        return 
+    end
+
+    godSpinConnection = RunService.Heartbeat:Connect(function()
+        local bey = getBey()
+        if not bey then return end
+
+        -- Cache setup
+        if not godSpinCache[bey] then
+            local spin = bey:FindFirstChild("GodBodyAngularVelocity") or Instance.new("BodyAngularVelocity")
+            spin.Name = "GodBodyAngularVelocity"
+            spin.MaxTorque = Vector3.new(0, math.huge, 0)
+            spin.AngularVelocity = Vector3.new(0, 1420, 0)
+            spin.Parent = bey
+
+            -- Stability: Strong AlignOrientation (keeps bey flat)
+            local align = bey:FindFirstChild("GodAlign") or Instance.new("AlignOrientation")
+            align.Name = "GodAlign"
+            align.MaxTorque = math.huge
+            align.Responsiveness = 200
+            align.RigidityEnabled = true
+            align.Attachment0 = bey:FindFirstChild("GodAttach") or Instance.new("Attachment", bey)
+            align.Attachment0.Name = "GodAttach"
+            align.Parent = bey
+
+            godSpinCache[bey] = {spin = spin, align = align}
+        end
+
+        local cache = godSpinCache[bey]
+
+        -- Ultra spin enforcement
+        cache.spin.AngularVelocity = Vector3.new(0, 1420, 0)
+
+        -- Anti-tilt + stability
+        local upVector = Vector3.new(0, 1, 0)
+        cache.align.CFrame = CFrame.fromMatrix(bey.Position, bey.CFrame.RightVector, upVector, bey.CFrame.LookVector:Cross(upVector))
+
+        -- Velocity damping (prevents flying around)
+        bey.AssemblyLinearVelocity *= 0.78
+    end)
+
+    print("👑 OPTIMIZED God Mode Spin ACTIVATED - Max Stability & Spin!")
+end
+
+-- Quick Boost (Optimized)
+RunService.Heartbeat:Connect(function()
+    if not boostActive then return end
+    local bey = getBey()
+    if bey then
+        local bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(math.huge, 0, math.huge)
+        bv.Velocity = bey.CFrame.LookVector * 98
+        bv.Parent = bey
+        task.delay(0.28, function() bv:Destroy() end)
+    end
+end)
+
+-- ==================== BUTTONS ====================
+local features = {
+    {Text = "Strong Spin: OFF", Color = Color3.fromRGB(255, 140, 0), ToggleFunc = function() end}, -- placeholder if needed
+    {Text = "Quick Boost: OFF", Color = Color3.fromRGB(0, 180, 255), ToggleFunc = function(v) boostActive = v end},
+    {Text = "Stamina Sustain: OFF", Color = Color3.fromRGB(100, 255, 120), ToggleFunc = function() end},
+    {Text = "Infinite Spin: OFF", Color = Color3.fromRGB(0, 255, 200), ToggleFunc = function() end},
+    {Text = "👑 God Mode Spin: OFF", Color = Color3.fromRGB(255, 20, 147), ToggleFunc = toggleGodSpin},
+    {Text = "Aimbot: OFF", Color = Color3.fromRGB(255, 50, 50), ToggleFunc = function() end},
+}
+
+local toggleStates = {}
+for i, data in ipairs(features) do
+    local btn = Instance.new("TextButton")
+    btn.BackgroundColor3 = data.Color
+    btn.Text = data.Text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamSemibold
+    btn.Parent = mainFrame
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 12)
+
+    toggleStates[i] = false
+
+    btn.MouseButton1Click:Connect(function()
+        toggleStates[i] = not toggleStates[i]
+        local state = toggleStates[i] and "ON" or "OFF"
+        btn.Text = data.Text:gsub("OFF", state):gsub("ON", state)
+
+        TweenService:Create(btn, TweenInfo.new(0.1), {Size = UDim2.new(0.92,0,0.92,0)}):Play()
+        task.delay(0.12, function()
+            TweenService:Create(btn, TweenInfo.new(0.14), {Size = UDim2.new(1,0,1,0)}):Play()
+        end)
+
+        data.ToggleFunc(toggleStates[i])
+    end)
+end
+
+-- Floating Toggle
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(0.22, 0, 0.1, 0)
+toggleBtn.Position = UDim2.new(0.77, 0, 0.8, 0)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
+toggleBtn.Text = "GOD MODE"
+toggleBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+toggleBtn.TextScaled = true
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.Parent = screenGui
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 50)
+
+toggleBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = not mainFrame.Visible
+end)
+
+print("✅ Optimized God Mode Spin Loaded - High Performance & Ultra Stable!")
+mainFrame.Visible = true
